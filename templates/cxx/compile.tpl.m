@@ -31,8 +31,11 @@ if ispc
     mexCommand = 'mex';
     switch compiler_name
         case 'MinGW64'
-            % -Wa,-mbig-obj: large models overflow the COFF section limit
-            flag2 = ' CXXOPTIMFLAGS="-O -DNDEBUG" CFLAGS="$CFLAGS -w -fopenmp -fpermissive -Wa,-mbig-obj -DADEPT_THREAD_LOCAL=__thread"';
+            % -Xassembler -mbig-obj: large models overflow the COFF section limit.
+            % NOT the usual -Wa,-mbig-obj spelling: compileString is eval'd in
+            % command syntax, where a comma ends the command ("Incorrect use of '='").
+            mingw_cxxflags = ' CXXFLAGS="$CXXFLAGS -w -fopenmp -fpermissive -Xassembler -mbig-obj -DADEPT_THREAD_LOCAL=__thread"';
+            flag2 = [' CXXOPTIMFLAGS="-O -DNDEBUG"' mingw_cxxflags];
             flag3 = ' LDFLAGS="$LDFLAGS -w -fopenmp"';
         case 'MSVC'
             % /bigobj: large models overflow the COFF section limit (C1128).
@@ -45,8 +48,13 @@ if ispc
             flag2 = ' OPTIMFLAGS="/O2 /DNDEBUG" COMPFLAGS="$COMPFLAGS /wd4267 /wd4068 /wd4091 /Qansi-alias /openmp"';
     end
     if DEBUG
-        flag2 = ' -v OPTIMFLAGS="/Og /Z7 /Zo /debug:full " COMPFLAGS="$COMPFLAGS "';
-        flag3 = ' LINKOPTIMFLAGS="/DEBUG:FULL"';
+        switch compiler_name
+            case 'MinGW64'
+                flag2 = [' -v -g CXXOPTIMFLAGS="-O0"' mingw_cxxflags];
+            otherwise
+                flag2 = ' -v OPTIMFLAGS="/Og /Z7 /Zo /debug:full " COMPFLAGS="$COMPFLAGS "';
+                flag3 = ' LINKOPTIMFLAGS="/DEBUG:FULL"';
+        end
     end
     switch compiler_name
         case 'MinGW64'

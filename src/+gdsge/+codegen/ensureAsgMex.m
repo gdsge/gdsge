@@ -14,7 +14,8 @@ cacheFile = fullfile(kernels, 'asg_mex.cache');
 mexFile   = fullfile(kernels, ['asg_mex.' mexext]);
 % Cache key = the .cpp PLUS the asg.h header it includes, so edits to either
 % trigger a rebuild (needsCompile otherwise watches only the .cpp text).
-cacheText = [fileread(cppFile) newline fileread(fullfile(includeDir, 'asg.h'))];
+cacheText = gdsge.codegen.cacheKey( ...
+    [fileread(cppFile) newline fileread(fullfile(includeDir, 'asg.h'))]);
 if exist(mexFile, 'file') == 3 && ~gdsge.codegen.needsCompile(cacheText, cacheFile)
     return;
 end

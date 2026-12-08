@@ -13,7 +13,8 @@ includeDir = fullfile(repoRoot, 'include');
 cppFile    = fullfile(kernels, 'interp_eval_mex.cpp');
 cacheFile  = fullfile(kernels, 'interp_eval_mex.cache');
 mexFile    = fullfile(kernels, ['interp_eval_mex.' mexext]);
-cppText    = [fileread(cppFile), fileread(fullfile(includeDir, 'interp_eval_double.h'))];
+cppText    = gdsge.codegen.cacheKey( ...
+    [fileread(cppFile), fileread(fullfile(includeDir, 'interp_eval_double.h'))]);
 if exist(mexFile, 'file') == 3 && ~gdsge.codegen.needsCompile(cppText, cacheFile)
     return;
 end

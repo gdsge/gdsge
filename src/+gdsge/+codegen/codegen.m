@@ -44,12 +44,15 @@ if isfield(files, 'simuMexFile') && ~isempty(files.simuMexFile)
     cppText = [cppText, fileread(files.simuMexFile)];   % recompile if simulate MEX changed
 end
 cacheFile = fullfile(pwd, ['mex_' modelName '.cache']);
+% The cache also records the compiler (cacheKey): switching compilers must
+% rebuild the model MEX, which shares C++ objects with asg_mex under ASG.
+cacheText = gdsge.codegen.cacheKey(cppText);
 cppCache  = '';
-if exist(cacheFile, 'file'); cppCache = fileread(cacheFile); end
-if gdsge.codegen.needsCompile(cppText, cacheFile)
+if exist(cacheFile, 'file'); cppCache = gdsge.codegen.cacheKey('strip', fileread(cacheFile)); end
+if gdsge.codegen.needsCompile(cacheText, cacheFile)
     banner(5, TOTAL, sprintf('Compiling solver MEX (mex_%s)', modelName));
     feval(['compile_' modelName]);   % ensurePath already ran at the top of codegen
-    gdsge.codegen.writeText(cacheFile, cppText);
+    gdsge.codegen.writeText(cacheFile, cacheText);
 else
     banner(5, TOTAL, sprintf('Solver MEX up to date (mex_%s)', modelName));
     fprintf('      C++ source unchanged — skipped.\n');

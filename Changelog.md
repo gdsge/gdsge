@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-08
+
+### Fixed
+
+- **MinGW-w64 on Windows did not work at all.** Two independent bugs:
+  - The runtime kernels (`asg_mex`, `interp_*_mex`), rebuilt on first use, were compiled
+    with MSVC-style `COMPFLAGS`/`OPTIMFLAGS` on every Windows compiler. MATLAB's MinGW
+    configuration ignores those variables, so `-fopenmp` never reached g++ and the link
+    failed with `undefined reference to 'omp_set_num_threads'`. Kernel flags are now
+    chosen by compiler, not just by OS.
+  - `compile_<model>.m` passed `-Wa,-mbig-obj`; the comma ends a MATLAB command-syntax
+    call, so the model MEX compile died with `Incorrect use of '=' operator`. Now
+    `-Xassembler -mbig-obj`. `-fopenmp` rides on `CXXFLAGS`, and the `DEBUG` build no
+    longer hands MSVC switches to g++.
+- **Switching MEX compilers now rebuilds the kernels and the model MEX.** Their caches
+  record the compiler; before, a compiler switch left binaries from the old compiler in
+  place (an ASG model MEX and `asg_mex` must be built by the same compiler). Existing
+  installs rebuild once after upgrading.
+
 ## [0.2.5] - 2026-10-28
 
 ### Fixed
